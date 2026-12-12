@@ -5,7 +5,7 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The one place where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the last two instructions the stock FM init runs with the Silabs Si473x (the load of the FM_AGC_OVERRIDE property number into R0, and the call to set_property that writes it). No byte of the firmware is in this file.",
+  "The one place where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the last two instructions the stock FM init runs with the Silabs Si473x (the load of FM_AGC_OVERRIDE into R0, and the call to set_property that writes it). No byte of the firmware is in this file.",
   "It has the form of profiles/op1f-1.7.3.json, which says what each field means. tools/place_sum.py works out the sum from your own firmware file. tools/table_build.py writes the pack's table, radio-settings_table.s, from this file."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
@@ -18,7 +18,7 @@
    "length": 8,
    "sum": "0x207a8364",
    "group": "radio-settings",
-   "name": "In the Silabs FM init, the load of the FM_AGC_OVERRIDE property number (0x1502) into R0 and the call to set_property that writes it: the two instructions that drive the one FM property the stock writes at that end of the init. Our routine takes them over, replays the stock write, and then writes seven more properties (the seek RSSI threshold, and the six FM blend thresholds the stock leaves at the Silabs defaults)."
+   "name": "In the Silabs FM init, the load of the FM_AGC_OVERRIDE property number (0x1502) into R0 and the call to set_property that writes it. Our routine takes them over, replays the stock write, and then writes further properties based on the user's options."
   }
  ],
  "image": [],
@@ -32,7 +32,7 @@
      "address": "0x8c0e2a40",
      "form": "call",
      "target": "op1f_radio_init_hook",
-     "does": "Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then writes seven more Silabs properties (seek RSSI threshold 8, blend RSSI stereo 16, mono 8, blend SNR stereo 10, mono 5, blend multipath stereo 64, mono 127)."
+     "does": "Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then reads the AUTO-SEEK and FORCE SIGNAL options and writes the FM_SEEK_TUNE_RSSI_THRESHOLD and the eight 0x1700..0x1707 + four 0x18xx blend thresholds accordingly."
     }
    ]
   }

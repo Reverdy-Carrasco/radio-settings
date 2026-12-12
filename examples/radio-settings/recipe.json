@@ -1,17 +1,37 @@
 {
-  "about": "A pack that hooks the stock FM init of the OP-1 Field, so the radio seek finds weak stations (seek RSSI threshold is lowered from 18 to 8 dBuV) and the FM receiver blends into stereo at a much lower signal than the Silabs defaults the stock leaves in place. One hook at 0x8c0e2a40, right where the stock writes the FM_AGC_OVERRIDE property. It needs no other pack and no pack needs it.",
+  "about": "v4: a safe back-off from v3. v3 tried a second hook on the stock configure_fm_blend (0x8c0da344) and crashed with ADI_EXC_0 under FreeRTOS (set_property direct is not safe at that early Silabs power-up point; the stock function uses a 0x8c0d9cc4 wrapper that does an I2C-ready check). v4 goes back to the single hook at 0x8c0e2a40 (as in v2, known safe), but now also writes the complete 0x1700..0x1707 block (what configure_fm_blend wrote stock) in addition to the 0x18xx block, and writes a short line to the log at every FM power-up so we can see from the log which hooks ran and which values they applied.",
   "name": "radio settings",
-  "version": 1,
+  "version": 4,
   "interface": 1,
   "build": "radio_settings",
   "sources": [
-    "examples/radio-settings/radio-settings.s",
+    "examples/radio-settings/radio-settings.cpp",
+    "examples/radio-settings/radio-settings_card.s",
     "examples/radio-settings/radio-settings_table.s"
   ],
   "works_with": [],
   "serves": [],
   "exports": [],
   "pictures": [],
+  "card": {
+    "level": 6,
+    "frame": null,
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "asks": [
+      {
+        "kind": "options",
+        "name": "radio-settings",
+        "changed": null,
+        "open": null,
+        "options": [
+          {"name": "AUTO-SEEK",    "choices": ["TE",  "MORE"],                   "first": 0, "category": "packs"},
+          {"name": "FORCE SIGNAL", "choices": ["OFF", "AUTO", "STEREO", "MONO"], "first": 0, "category": "packs"}
+        ]
+      }
+    ]
+  },
   "marks": [],
   "named": true,
   "sum": true,
