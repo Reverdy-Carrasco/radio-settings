@@ -1,17 +1,37 @@
 {
-  "about": "A pack that hooks the stock FM init of the OP-1 Field, so the radio seek finds weak stations (seek RSSI threshold is lowered from 18 to 8 dBuV) and the FM receiver blends into stereo at a much lower signal than the Silabs defaults the stock leaves in place. One hook at 0x8c0e2a40, right where the stock writes the FM_AGC_OVERRIDE property. It needs no other pack and no pack needs it.",
+  "about": "A pack that hooks the stock FM init of the OP-1 Field and, from a 'radio settings' entry under PACKS (Shift+COM, T1), lets you pick how much the radio works on a weak signal. AUTO-SEEK: TE keeps the stock seek, MORE lowers the RSSI threshold from 18 to 8 dBuV so the seek finds weak stations. FORCE SIGNAL: OFF keeps the Silabs defaults; AUTO lowers the FM blend thresholds (seven tuned values) so the radio blends into stereo on a much weaker signal; STEREO forces the chip to blend stereo at all signal levels; MONO forces mono always. Values take effect at the next FM power-up (re-open Input -> Radio).",
   "name": "radio settings",
-  "version": 1,
+  "version": 2,
   "interface": 1,
   "build": "radio_settings",
   "sources": [
-    "examples/radio-settings/radio-settings.s",
+    "examples/radio-settings/radio-settings.cpp",
+    "examples/radio-settings/radio-settings_card.s",
     "examples/radio-settings/radio-settings_table.s"
   ],
   "works_with": [],
   "serves": [],
   "exports": [],
   "pictures": [],
+  "card": {
+    "level": 6,
+    "frame": null,
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "asks": [
+      {
+        "kind": "options",
+        "name": "radio-settings",
+        "changed": null,
+        "open": null,
+        "options": [
+          {"name": "AUTO-SEEK",    "choices": ["TE",  "MORE"],                   "first": 0, "category": "packs"},
+          {"name": "FORCE SIGNAL", "choices": ["OFF", "AUTO", "STEREO", "MONO"], "first": 0, "category": "packs"}
+        ]
+      }
+    ]
+  },
   "marks": [],
   "named": true,
   "sum": true,

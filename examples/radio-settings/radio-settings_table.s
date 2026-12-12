@@ -10,7 +10,7 @@
 .global op1f_boot_table
 .type op1f_boot_table, STT_OBJECT
 op1f_boot_table:
-    .long 0x00000012, 0x8c0e2a40, op1f_radio_init_hook, 0x207a8364, 0    /* Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then writes seven more Silabs properties (seek RSSI threshold 8, blend RSSI stereo 16, mono 8, blend SNR stereo 10, mono 5, blend multipath stereo 64, mono 127). */
+    .long 0x00000012, 0x8c0e2a40, op1f_radio_init_hook, 0x207a8364, 0    /* Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then reads the AUTO-SEEK and FORCE SIGNAL options to decide which further Silabs properties to write (seek RSSI threshold; the six FM blend thresholds for RSSI, SNR, multipath, stereo and mono). */
 .size op1f_boot_table, .-op1f_boot_table
 .global op1f_boot_table_end
 .type op1f_boot_table_end, STT_OBJECT

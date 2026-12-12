@@ -18,7 +18,7 @@
    "length": 8,
    "sum": "0x207a8364",
    "group": "radio-settings",
-   "name": "In the Silabs FM init, the load of the FM_AGC_OVERRIDE property number (0x1502) into R0 and the call to set_property that writes it: the two instructions that drive the one FM property the stock writes at that end of the init. Our routine takes them over, replays the stock write, and then writes seven more properties (the seek RSSI threshold, and the six FM blend thresholds the stock leaves at the Silabs defaults)."
+   "name": "In the Silabs FM init, the load of the FM_AGC_OVERRIDE property number (0x1502) into R0 and the call to set_property that writes it: the two instructions that drive the one FM property the stock writes at that end of the init. Our routine takes them over, replays the stock write, and then reads the two user-editable options (AUTO-SEEK and FORCE SIGNAL) to decide which further Silabs properties to write at the same spot in the init."
   }
  ],
  "image": [],
@@ -32,7 +32,7 @@
      "address": "0x8c0e2a40",
      "form": "call",
      "target": "op1f_radio_init_hook",
-     "does": "Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then writes seven more Silabs properties (seek RSSI threshold 8, blend RSSI stereo 16, mono 8, blend SNR stereo 10, mono 5, blend multipath stereo 64, mono 127)."
+     "does": "Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then reads the AUTO-SEEK and FORCE SIGNAL options to decide which further Silabs properties to write (seek RSSI threshold; the six FM blend thresholds for RSSI, SNR, multipath, stereo and mono)."
     }
    ]
   }
