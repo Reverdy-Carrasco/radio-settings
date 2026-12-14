@@ -19,7 +19,7 @@ Overrides the two Silabs blend thresholds. Both are RSSI in dBµV (0..127).
 
 | Choice | FM_BLEND_STEREO_THRESHOLD | FM_BLEND_MONO_THRESHOLD |
 |---|---|---|
-| `OFF` *(default)* | stock | stock |
+| `OFF` *(default)* | stock (49) | stock (30) |
 | `AUTO` | 20 | 10 |
 | `STEREO` | 0 | 0 |
 | `MONO` | 127 | 127 |
