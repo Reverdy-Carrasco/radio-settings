@@ -1,7 +1,7 @@
 {
-  "about": "v11: use the REAL Silabs FM blend property IDs for the Si4720/Si4721 chip actually on the Field (FM_BLEND_STEREO_THRESHOLD 0x1105, FM_BLEND_MONO_THRESHOLD 0x1106 — from the Si4720/21-B20 datasheet). Every blend write from v1 through v10 targeted 0x1700..0x1707 and 0x1800..0x1805, which are prop IDs for the Si4704/05 standard datasheet but don't exist on the Si4720/21 transceiver — the chip silently ignored them, which is why no FORCE SIGNAL setting ever changed the audio (v8's SPORT probe showed only ~1 LSB noise regardless of setting). The instruction we replace at 0x8c0e2a40 writes prop 0x1502 = RDS_CONFIG (not AGC_OVERRIDE as previously named); the replay is still identical to stock. v11 keeps set_property direct (safe, proven since v4) and FORCE SIGNAL options (OFF stock, AUTO 20/10, STEREO 0/0, MONO 127/127). SPORT probe kept — now expected to show multi-bit L!=R divergence when STEREO is selected on a station with a pilot.",
+  "about": "v12: release-clean. Same single safe hook at 0x8c0e2a40 as since v4, same set_property direct path, same FORCE SIGNAL mapping proven on air in v11 (STEREO/MONO thresholds via the real Si4720/Si4721 blend prop IDs 0x1105/0x1106). SPORT probe removed, frame callback removed, op1f_log dropped from wants. Field 100% stock bit-identical when FORCE SIGNAL = OFF.",
   "name": "radio settings",
-  "version": 11,
+  "version": 12,
   "interface": 1,
   "build": "radio_settings",
   "sources": [
@@ -15,7 +15,7 @@
   "pictures": [],
   "card": {
     "level": 6,
-    "frame": "op1f_card_frame",
+    "frame": null,
     "pick": null,
     "pictures": false,
     "input": null,
