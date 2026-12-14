@@ -1,7 +1,7 @@
 {
-  "about": "v4: a safe back-off from v3. v3 tried a second hook on the stock configure_fm_blend (0x8c0da344) and crashed with ADI_EXC_0 under FreeRTOS (set_property direct is not safe at that early Silabs power-up point; the stock function uses a 0x8c0d9cc4 wrapper that does an I2C-ready check). v4 goes back to the single hook at 0x8c0e2a40 (as in v2, known safe), but now also writes the complete 0x1700..0x1707 block (what configure_fm_blend wrote stock) in addition to the 0x18xx block, and writes a short line to the log at every FM power-up so we can see from the log which hooks ran and which values they applied.",
+  "about": "v11: use the REAL Silabs FM blend property IDs for the Si4720/Si4721 chip actually on the Field (FM_BLEND_STEREO_THRESHOLD 0x1105, FM_BLEND_MONO_THRESHOLD 0x1106 — from the Si4720/21-B20 datasheet). Every blend write from v1 through v10 targeted 0x1700..0x1707 and 0x1800..0x1805, which are prop IDs for the Si4704/05 standard datasheet but don't exist on the Si4720/21 transceiver — the chip silently ignored them, which is why no FORCE SIGNAL setting ever changed the audio (v8's SPORT probe showed only ~1 LSB noise regardless of setting). The instruction we replace at 0x8c0e2a40 writes prop 0x1502 = RDS_CONFIG (not AGC_OVERRIDE as previously named); the replay is still identical to stock. v11 keeps set_property direct (safe, proven since v4) and FORCE SIGNAL options (OFF stock, AUTO 20/10, STEREO 0/0, MONO 127/127). SPORT probe kept — now expected to show multi-bit L!=R divergence when STEREO is selected on a station with a pilot.",
   "name": "radio settings",
-  "version": 4,
+  "version": 11,
   "interface": 1,
   "build": "radio_settings",
   "sources": [
@@ -15,7 +15,7 @@
   "pictures": [],
   "card": {
     "level": 6,
-    "frame": null,
+    "frame": "op1f_card_frame",
     "pick": null,
     "pictures": false,
     "input": null,

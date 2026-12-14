@@ -1,60 +1,74 @@
-// radio settings v4 — open-field pack for the OP-1 Field.
+// radio settings v11 — open-field pack for the OP-1 Field.
 //
-// Back to the single safe hook at 0x8c0e2a40 after v3's second hook (on configure_fm_blend)
-// crashed with ADI_EXC_0 (set_property direct is not safe at that very early Silabs power-up
-// point; the stock used a wrapper at 0x8c0d9cc4 that does an I2C-ready check we don't match).
+// REVELATION: the Field's Silabs chip is a Si4720 / Si4721 (FM transceiver,
+// confirmed by the TX scan commands in the log: scanning tx 87-108MHz, tx band
+// N dBuV, power up fm 3 / 1, etc.). The RDS logs point to Si4721 specifically.
+// Our v1..v10 wrote to prop IDs 0x1700..0x1707 and 0x1800..0x1805 that come
+// from the Si4704/05 standard datasheet — those props DO NOT EXIST on
+// Si4720/21. The chip silently ignored every one of them, which is why no
+// FORCE SIGNAL setting ever changed the audio (v8 showed L-R was only noise,
+// identical whether FORCE=OFF or STEREO). v9's wrapper call probably errored
+// out on the unknown prop IDs and left the bus wedged.
 //
-// Two user-editable options under Shift+COM, T1, PACKS, radio settings:
+// Real Si4720/21 FM RX blend properties (datasheet Si4720/21-B20, section 5):
+//   FM_BLEND_STEREO_THRESHOLD   0x1105   default 0x0031 (49 dBµV)
+//   FM_BLEND_MONO_THRESHOLD     0x1106   default 0x001E (30 dBµV)
+// That's it — two properties, both RSSI-based, no SNR or multipath blend on
+// this chip family. Stereo blends in when RSSI >= STEREO threshold and falls
+// back to mono when RSSI <= MONO threshold.
 //
-//   AUTO-SEEK:    TE (stock seek, RSSI threshold 18 dBuV)
-//                 MORE (RSSI threshold forced to 8, so the seek finds weak stations)
+// Also, the instruction we replace at 0x8c0e2a40 loads prop 0x1502 with value
+// 0x5501. On Si4721 that's RDS_CONFIG, not FM_AGC_OVERRIDE as we had assumed.
+// 0x5501 enables RDS with a specific block error threshold. The replay below
+// is still correct (same prop, same value), the name is just updated.
 //
-//   FORCE SIGNAL: OFF    (keep the stock values the firmware writes; pack does nothing audible)
-//                 AUTO   (blend thresholds tuned so the radio blends stereo on a weaker signal)
-//                 STEREO (every blend threshold pushed so the chip always blends stereo)
-//                 MONO   (every blend threshold pushed the other way: the chip always stays mono)
-//
-// Both default to the first choice (TE / OFF): the pack installed and un-touched = Field stock.
-// A change takes effect at the next FM power-up (re-enter Input -> Radio).
-//
-// v4 also writes the complete 0x1700..0x1707 block (what configure_fm_blend wrote stock) in
-// addition to the 0x18xx block, in case the Silabs variant on the Field honours one block but not
-// the other. And at every FM power-up our hook writes one line to the log through op1f_log:
-//   radio-settings init hook: seek=X sig=Y
-// so a fresh log tells us the hook runs and with which option values, and confirms that nothing
-// else in the stock init writes those blend thresholds after we did.
+// v11 keeps the safe single hook at 0x8c0e2a40, writes via set_property direct
+// (0x8c0e1114, known safe), and finally writes the real blend props.
+// FORCE SIGNAL:
+//   OFF    stock defaults (we only replay the overwritten instruction)
+//   AUTO   blend at ~20 dBµV, mono below ~10 (more stereo than stock)
+//   STEREO threshold 0 for both: always stereo, never fall back
+//   MONO   threshold 127 for both: never stereo, always mono
+// SPORT probe kept for on-air verification; now expected to show real L != R
+// divergence (multi-bit) when STEREO is selected on a station with a pilot.
 
 #include "build_r6e_card.h"
 typedef unsigned int u32;
+typedef int i32;
 
 extern "C" const Op1fCard op1f_card_radio_settings OP1F_NAMED("op1f_card_radio_settings");
 
 static const char LOG_FILE[] = "op1f/radio-settings.cpp";
 
-// The firmware's own set_property: builds a Silabs I2C buffer and sends it. R0 = property, R1 = val.
+// Firmware's set_property: builds Silabs I2C buffer [0x12, 0, propH, propL,
+// valH, valL] and sends 6 bytes via 0x8c0e105c. Known safe (used since v4).
 #define STOCK_SET_PROPERTY ((void (*)(u32, u32))0x8c0e1114u)
 
 enum {
+    // Si4721 property IDs — from the Si4720/21-B20 datasheet.
+    FM_DEEMPHASIS                  = 0x1100,
+    FM_BLEND_STEREO_THRESHOLD      = 0x1105,  // real blend prop (RSSI dBµV)
+    FM_BLEND_MONO_THRESHOLD        = 0x1106,
+    FM_SEEK_TUNE_SNR_THRESHOLD     = 0x1403,
     FM_SEEK_TUNE_RSSI_THRESHOLD    = 0x1404,
-    FM_AGC_OVERRIDE                = 0x1502,
-    // 0x1700..0x1707 block (what the stock configure_fm_blend writes)
-    P_17_00 = 0x1700, P_17_01 = 0x1701, P_17_02 = 0x1702, P_17_03 = 0x1703,
-    P_17_04 = 0x1704, P_17_05 = 0x1705, P_17_06 = 0x1706, P_17_07 = 0x1707,
-    // 0x18xx block (what v1..v3 wrote)
-    FM_BLEND_SNR_STEREO_THRESHOLD  = 0x1800,
-    FM_BLEND_SNR_MONO_THRESHOLD    = 0x1801,
-    FM_BLEND_MULTIPATH_STEREO_THR  = 0x1804,
-    FM_BLEND_MULTIPATH_MONO_THR    = 0x1805,
+    RDS_CONFIG                     = 0x1502,  // was mis-named "FM_AGC_OVERRIDE"
 };
 
 enum { OPT_AUTO_SEEK = 0, OPT_FORCE_SIGNAL = 1 };
 enum { SEEK_TE = 0, SEEK_MORE = 1 };
 enum { SIG_OFF = 0, SIG_AUTO = 1, SIG_STEREO = 2, SIG_MONO = 3 };
 
+// SPORT0A receive buffers (op1emu audio.md line 597): mic 0/1, line 2/3, FM 4/5.
+static i32 volatile* const SPORT_A = (i32 volatile*)0x119015a0u;
+static i32 volatile* const SPORT_B = (i32 volatile*)0x11901ba0u;
+static u32 volatile* const INPUT_SOURCE = (u32 volatile*)0x11902e48u;
+
 extern "C" void op1f_radio_init_hook() OP1F_NAMED("op1f_radio_init_hook");
 extern "C" void op1f_radio_init_hook() {
-    // Replay what the two overwritten instructions did.
-    STOCK_SET_PROPERTY(FM_AGC_OVERRIDE, 0x5501);
+    // Replay the two instructions our place overwrites: load R0 = 0x1502
+    // (RDS_CONFIG on Si4721) and call set_property with R1 already set by
+    // the caller to 0x5501 (enable RDS with specific error threshold).
+    STOCK_SET_PROPERTY(RDS_CONFIG, 0x5501);
 
     int seek = op1f_option(&op1f_card_radio_settings, OPT_AUTO_SEEK);
     int sig  = op1f_option(&op1f_card_radio_settings, OPT_FORCE_SIGNAL);
@@ -63,36 +77,43 @@ extern "C" void op1f_radio_init_hook() {
 
     if (seek == SEEK_MORE) STOCK_SET_PROPERTY(FM_SEEK_TUNE_RSSI_THRESHOLD, 8);
 
+    // Two real blend props only — no 0x17xx, no 0x18xx (those don't exist).
     if (sig != SIG_OFF) {
-        u32 rssi_st, rssi_mo, snr_st, snr_mo, mp_st, mp_mo;
+        u32 stereo_th, mono_th;
         switch (sig) {
-          case SIG_AUTO:
-            rssi_st = 16; rssi_mo = 8;   snr_st = 10;  snr_mo = 5;   mp_st = 64;  mp_mo = 127; break;
-          case SIG_STEREO:
-            rssi_st = 0;  rssi_mo = 0;   snr_st = 0;   snr_mo = 0;   mp_st = 127; mp_mo = 127; break;
-          case SIG_MONO:
-            rssi_st = 127; rssi_mo = 127; snr_st = 127; snr_mo = 127; mp_st = 0;  mp_mo = 0;   break;
-          default:
-            rssi_st = 0;  rssi_mo = 0;   snr_st = 0;   snr_mo = 0;   mp_st = 0;  mp_mo = 0;   break;
+          case SIG_AUTO:   stereo_th = 20;  mono_th = 10;  break;  // more stereo
+          case SIG_STEREO: stereo_th = 0;   mono_th = 0;   break;  // always stereo
+          case SIG_MONO:   stereo_th = 127; mono_th = 127; break;  // always mono
+          default:         stereo_th = 49;  mono_th = 30;  break;  // Silabs defaults
         }
-
-        // 0x1700..0x1707 block (same RSSI values on 0x1700/01; the rate props 0x1702/03 stay at 1;
-        // SNR/multipath fall into 0x1704..0x1707 in this block).
-        STOCK_SET_PROPERTY(P_17_00, rssi_st);
-        STOCK_SET_PROPERTY(P_17_01, rssi_mo);
-        STOCK_SET_PROPERTY(P_17_02, 1);
-        STOCK_SET_PROPERTY(P_17_03, 1);
-        STOCK_SET_PROPERTY(P_17_04, snr_st);
-        STOCK_SET_PROPERTY(P_17_05, snr_mo);
-        STOCK_SET_PROPERTY(P_17_06, mp_st);
-        STOCK_SET_PROPERTY(P_17_07, mp_mo);
-
-        // 0x18xx block (what v2 wrote; harmless duplicates for the newer Si473x variants).
-        STOCK_SET_PROPERTY(FM_BLEND_SNR_STEREO_THRESHOLD, snr_st);
-        STOCK_SET_PROPERTY(FM_BLEND_SNR_MONO_THRESHOLD,   snr_mo);
-        STOCK_SET_PROPERTY(FM_BLEND_MULTIPATH_STEREO_THR, mp_st);
-        STOCK_SET_PROPERTY(FM_BLEND_MULTIPATH_MONO_THR,   mp_mo);
+        STOCK_SET_PROPERTY(FM_BLEND_STEREO_THRESHOLD, stereo_th);
+        STOCK_SET_PROPERTY(FM_BLEND_MONO_THRESHOLD,   mono_th);
     }
 
-    op1f_log(3, LOG_FILE, 1, "radio-settings init hook: seek=%d sig=%d", seek, sig);
+    op1f_log(3, LOG_FILE, 1, "radio-settings v11 init hook (Si4721 props): seek=%d sig=%d", seek, sig);
+}
+
+// --- SPORT probe: display-thread frame callback ---------------------------
+
+extern "C" void op1f_card_frame(const Op1fFrame* now) OP1F_NAMED("op1f_card_frame");
+
+static unsigned last_probe_ms;  // BSS-zeroed, no C++ static guard.
+
+extern "C" void op1f_card_frame(const Op1fFrame* now) {
+    unsigned ms = now->ms;
+    unsigned last_ms = last_probe_ms;
+    if ((ms - last_ms) < 500u) return;
+    last_probe_ms = ms;
+
+    if (*INPUT_SOURCE != 2u) return;
+
+    i32 a_l0 = SPORT_A[0*6 + 4]; i32 a_r0 = SPORT_A[0*6 + 5];
+    i32 a_l1 = SPORT_A[1*6 + 4]; i32 a_r1 = SPORT_A[1*6 + 5];
+    i32 a_l2 = SPORT_A[2*6 + 4]; i32 a_r2 = SPORT_A[2*6 + 5];
+    i32 a_l3 = SPORT_A[3*6 + 4]; i32 a_r3 = SPORT_A[3*6 + 5];
+    i32 b_l0 = SPORT_B[0*6 + 4]; i32 b_r0 = SPORT_B[0*6 + 5];
+
+    op1f_log(3, LOG_FILE, 1,
+        "sport probe A f0 L=%08x R=%08x  f1 L=%08x R=%08x  f2 L=%08x R=%08x  f3 L=%08x R=%08x  B f0 L=%08x R=%08x",
+        a_l0, a_r0, a_l1, a_r1, a_l2, a_r2, a_l3, a_r3, b_l0, b_r0);
 }
