@@ -1,0 +1,2 @@
+*.make text eol=lf
+*.pack binary

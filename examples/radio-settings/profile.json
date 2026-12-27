@@ -5,7 +5,7 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The one place where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the last two instructions the stock FM init runs with the Silabs Si473x (the load of FM_AGC_OVERRIDE into R0, and the call to set_property that writes it). No byte of the firmware is in this file.",
+  "The places where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the end of the FM receiver's init, the two loads of the address of the RDS name in the FM transmitter's init, and the entry of the radio's service. No byte of the firmware is in this file.",
   "It has the form of profiles/op1f-1.7.3.json, which says what each field means. tools/place_sum.py works out the sum from your own firmware file. tools/table_build.py writes the pack's table, radio-settings_table.s, from this file."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
@@ -19,6 +19,27 @@
    "sum": "0x207a8364",
    "group": "radio-settings",
    "name": "In the Silabs FM init, the load of the FM_AGC_OVERRIDE property number (0x1502) into R0 and the call to set_property that writes it. Our routine takes them over, replays the stock write, and then writes further properties based on the user's options."
+  },
+  {
+   "address": "0x8c0e275a",
+   "length": 8,
+   "sum": "0xa83bc483",
+   "group": "radio-settings",
+   "name": "In the FM transmitter's init, the load of the address of the RDS name, from which its characters are sent."
+  },
+  {
+   "address": "0x8c0e2762",
+   "length": 8,
+   "sum": "0x2c71ca79",
+   "group": "radio-settings",
+   "name": "Right behind it, the load of the same address, from which the name's length is counted."
+  },
+  {
+   "address": "0x8c0e2048",
+   "length": 8,
+   "sum": "0x02fa5c2e",
+   "group": "radio-settings",
+   "name": "The entry of the radio's service, which the key thread calls at each of its turns."
   }
  ],
  "image": [],
@@ -32,7 +53,27 @@
      "address": "0x8c0e2a40",
      "form": "call",
      "target": "op1f_radio_init_hook",
-     "does": "Replays the stock SET_PROPERTY(FM_AGC_OVERRIDE) and then reads the AUTO-SEEK and FORCE SIGNAL options and writes the FM_SEEK_TUNE_RSSI_THRESHOLD and the eight 0x1700..0x1707 + four 0x18xx blend thresholds accordingly."
+     "does": "Replays the stock SET_PROPERTY(RDS_CONFIG) and writes the seek and blend thresholds the options ask for."
+    },
+    {
+     "address": "0x8c0e275a",
+     "form": "load",
+     "target": "op1f_radio_tx_name",
+     "does": "The address becomes that of our name, which holds the stock name until RDS OUTPUT is TAPE."
+    },
+    {
+     "address": "0x8c0e2762",
+     "form": "load",
+     "target": "op1f_radio_tx_name",
+     "does": "The same, for the count of its length."
+    },
+    {
+     "address": "0x8c0e2048",
+     "form": "jump",
+     "target": "op1f_radio_service",
+     "room": "op1f_radio_service_room",
+     "copies": 8,
+     "does": "Sends a name that changed while the transmitter runs, then goes on into the firmware's function."
     }
    ]
   }

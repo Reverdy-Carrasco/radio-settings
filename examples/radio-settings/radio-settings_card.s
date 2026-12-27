@@ -21,11 +21,11 @@ op1f_card_radio_settings_level:
 .global op1f_card_radio_settings
 .type op1f_card_radio_settings, STT_OBJECT
 op1f_card_radio_settings:
-    .long 0x44524143, 64, 6, 12
+    .long 0x44524143, 64, 6, 16
     .ascii "radio settings"
     .fill 2, 1, 0
-    .long 0
-    .long 0
+    .long radio_settings_frame
+    .long op1f_art_radio_settings
     .long 0
     .long 0
     .long 0
@@ -47,12 +47,12 @@ op1f_card_radio_settings_ask_0:
     .long 0
     .long 0
     .long 0
-    .long 2
+    .long 4
     .ascii "AUTO-SEEK"
     .fill 7, 1, 0
     .long 513
-    .ascii "TE"
-    .fill 6, 1, 0
+    .ascii "STOCK"
+    .fill 3, 1, 0
     .ascii "MORE"
     .fill 4, 1, 0
     .fill 8, 1, 0
@@ -61,20 +61,45 @@ op1f_card_radio_settings_ask_0:
     .fill 8, 1, 0
     .fill 8, 1, 0
     .fill 8, 1, 0
-    .ascii "FORCE SIGNAL"
-    .fill 4, 1, 0
-    .long 1025
-    .ascii "OFF"
-    .fill 5, 1, 0
-    .ascii "AUTO"
+    .ascii "FM MODE"
+    .fill 9, 1, 0
+    .long 769
+    .ascii "MONO"
     .fill 4, 1, 0
     .ascii "STEREO"
     .fill 2, 1, 0
-    .ascii "MONO"
+    .ascii "AUTO"
     .fill 4, 1, 0
     .fill 8, 1, 0
     .fill 8, 1, 0
     .fill 8, 1, 0
     .fill 8, 1, 0
-    .fill 504, 1, 0
+    .fill 8, 1, 0
+    .ascii "SHOW RDS"
+    .fill 8, 1, 0
+    .long 513
+    .ascii "OFF"
+    .fill 5, 1, 0
+    .ascii "ON"
+    .fill 6, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .ascii "RDS OUTPUT"
+    .fill 6, 1, 0
+    .long 513
+    .ascii "OP-1"
+    .fill 4, 1, 0
+    .ascii "TAPE"
+    .fill 4, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 8, 1, 0
+    .fill 336, 1, 0
 .size op1f_card_radio_settings_ask_0, .-op1f_card_radio_settings_ask_0

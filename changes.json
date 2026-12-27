@@ -1,0 +1,10 @@
+{"changes": [
+  {"version": 16, "date": "2026-12-27", "items": [
+    "FM MODE replaces FORCE SIGNAL: MONO (stock), STEREO, or a real AUTO that turns to mono as the signal weakens. Choose it again after the update.",
+    "SHOW RDS: the station's name in a speech bubble over the radio, on the input screen.",
+    "RDS OUTPUT: when the Field transmits on FM, send the name of the loaded tape instead of OP-1."
+  ]},
+  {"version": 12, "date": "2026-12-14", "items": [
+    "Stereo reception, and an auto-seek that finds weaker stations."
+  ]}
+]}

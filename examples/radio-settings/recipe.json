@@ -1,23 +1,32 @@
 {
-  "about": "v12: release-clean. Same single safe hook at 0x8c0e2a40 as since v4, same set_property direct path, same FORCE SIGNAL mapping proven on air in v11 (STEREO/MONO thresholds via the real Si4720/Si4721 blend prop IDs 0x1105/0x1106). SPORT probe removed, frame callback removed, op1f_log dropped from wants. Field 100% stock bit-identical when FORCE SIGNAL = OFF.",
+  "about": "v16: v15 plus RDS OUTPUT OP-1 (stock)/TAPE: the name sent over RDS by the FM transmitter is the loaded tape's.",
   "name": "radio settings",
-  "version": 12,
+  "version": 16,
   "interface": 1,
   "build": "radio_settings",
   "sources": [
     "examples/radio-settings/radio-settings.cpp",
+    "examples/radio-settings/radio-settings_rds.cpp",
+    "examples/radio-settings/radio-settings_tx.cpp",
+    "examples/radio-settings/radio-settings_tx.s",
     "examples/radio-settings/radio-settings_card.s",
-    "examples/radio-settings/radio-settings_table.s"
+    "examples/radio-settings/radio-settings_table.s",
+    "examples/radio-settings/radio-settings_pictures.s"
   ],
   "works_with": [],
   "serves": [],
   "exports": [],
-  "pictures": [],
+  "pictures": [
+    {
+      "name": "radio-rds.svg",
+      "file": "examples/radio-settings/radio-rds.svg.make"
+    }
+  ],
   "card": {
     "level": 6,
-    "frame": null,
+    "frame": "radio_settings_frame",
     "pick": null,
-    "pictures": false,
+    "pictures": true,
     "input": null,
     "asks": [
       {
@@ -26,8 +35,43 @@
         "changed": null,
         "open": null,
         "options": [
-          {"name": "AUTO-SEEK",    "choices": ["TE",  "MORE"],                   "first": 0, "category": "packs"},
-          {"name": "FORCE SIGNAL", "choices": ["OFF", "AUTO", "STEREO", "MONO"], "first": 0, "category": "packs"}
+          {
+            "name": "AUTO-SEEK",
+            "choices": [
+              "STOCK",
+              "MORE"
+            ],
+            "first": 0,
+            "category": "packs"
+          },
+          {
+            "name": "FM MODE",
+            "choices": [
+              "MONO",
+              "STEREO",
+              "AUTO"
+            ],
+            "first": 0,
+            "category": "packs"
+          },
+          {
+            "name": "SHOW RDS",
+            "choices": [
+              "OFF",
+              "ON"
+            ],
+            "first": 0,
+            "category": "packs"
+          },
+          {
+            "name": "RDS OUTPUT",
+            "choices": [
+              "OP-1",
+              "TAPE"
+            ],
+            "first": 0,
+            "category": "packs"
+          }
         ]
       }
     ]
