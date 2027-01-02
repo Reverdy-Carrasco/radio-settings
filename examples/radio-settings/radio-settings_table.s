@@ -14,6 +14,8 @@ op1f_boot_table:
     .long 0x00000015, 0x8c0e275a, op1f_radio_tx_name, 0xa83bc483, 0    /* The address becomes that of our name, which holds the stock name until RDS OUTPUT is TAPE. */
     .long 0x00000015, 0x8c0e2762, op1f_radio_tx_name, 0x2c71ca79, 0    /* The same, for the count of its length. */
     .long 0x00080014, 0x8c0e2048, op1f_radio_service, 0x02fa5c2e, op1f_radio_service_room    /* Sends a name that changed while the transmitter runs, then goes on into the firmware's function. */
+    .long 0x00000012, 0x8c0e16ee, op1f_rds_group, 0xdfb440b2, 0    /* Hands the group to our own text, then loads the same address. */
+    .long 0x00000012, 0x8c0e1016, op1f_rds_reset, 0x44b15563, 0    /* Counts the reset, then loads the same address. */
 .size op1f_boot_table, .-op1f_boot_table
 .global op1f_boot_table_end
 .type op1f_boot_table_end, STT_OBJECT

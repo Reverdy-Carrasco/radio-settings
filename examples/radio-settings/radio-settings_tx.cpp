@@ -11,8 +11,7 @@ typedef unsigned char u8;
 
 extern "C" const Op1fCard op1f_card_radio_settings OP1F_NAMED("op1f_card_radio_settings");
 
-struct TapePlace { u32 places, there, loaded; char label[16]; };      // base 79's record of a tape's place
-extern "C" int op1f_tape_place(const Op1fCard*, unsigned, const char*, TapePlace*, char*, unsigned) OP1F_NAMED("op1f_tape_place") __attribute__((weak));
+extern "C" int op1f_tape_place(const Op1fCard*, unsigned, const char*, Op1fTapePlace*, char*, unsigned) OP1F_NAMED("op1f_tape_place") __attribute__((weak));   // base 79
 
 #define STOCK_SET_PROPERTY ((void (*)(u32, u32))0x8c0e1114u)
 #define STOCK_SEND ((int (*)(u32, const u8*, u32, u8*))0x8c0e105cu)   // bytes, command, answer's bytes, answer
@@ -122,7 +121,7 @@ void radio_settings_tx_frame(const Op1fFrame* now) {
             if (!said) { said = 1; op1f_log(2, FILE_NAME, 3, "rds output: needs base 79 or later"); }
             return;
         }
-        TapePlace here;
+        Op1fTapePlace here;
         int got = op1f_tape_place(&op1f_card_radio_settings, (u32)tape, 0, &here, 0, 0);
         if (got == OP1F_NOT_NOW) return;                              // asked again at the next frame
         look = 0;

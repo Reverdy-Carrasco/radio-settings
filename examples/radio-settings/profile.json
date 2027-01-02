@@ -5,7 +5,7 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The places where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the end of the FM receiver's init, the two loads of the address of the RDS name in the FM transmitter's init, and the entry of the radio's service. No byte of the firmware is in this file.",
+  "The places where the pack 'radio settings' changes OS 1.7.3+0 of the OP-1 Field: the end of the FM receiver's init, the two loads of the address of the RDS name in the FM transmitter's init, the entry of the radio's service, and two loads of the radiotext buffer's address: where a group of it is taken and where it is reset. No byte of the firmware is in this file.",
   "It has the form of profiles/op1f-1.7.3.json, which says what each field means. tools/place_sum.py works out the sum from your own firmware file. tools/table_build.py writes the pack's table, radio-settings_table.s, from this file."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
@@ -40,6 +40,20 @@
    "sum": "0x02fa5c2e",
    "group": "radio-settings",
    "name": "The entry of the radio's service, which the key thread calls at each of its turns."
+  },
+  {
+   "address": "0x8c0e16ee",
+   "length": 8,
+   "sum": "0xdfb440b2",
+   "group": "radio-settings",
+   "name": "In the RDS decoder, the load of the radiotext buffer's address, for a group 2A or 2B."
+  },
+  {
+   "address": "0x8c0e1016",
+   "length": 8,
+   "sum": "0x44b15563",
+   "group": "radio-settings",
+   "name": "In the RDS reset, which a tune and a seek call, the load of the same address, before the buffer is emptied."
   }
  ],
  "image": [],
@@ -74,6 +88,18 @@
      "room": "op1f_radio_service_room",
      "copies": 8,
      "does": "Sends a name that changed while the transmitter runs, then goes on into the firmware's function."
+    },
+    {
+     "address": "0x8c0e16ee",
+     "form": "call",
+     "target": "op1f_rds_group",
+     "does": "Hands the group to our own text, then loads the same address."
+    },
+    {
+     "address": "0x8c0e1016",
+     "form": "call",
+     "target": "op1f_rds_reset",
+     "does": "Counts the reset, then loads the same address."
     }
    ]
   }

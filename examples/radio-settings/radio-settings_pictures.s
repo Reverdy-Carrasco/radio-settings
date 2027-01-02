@@ -9,7 +9,7 @@
 .global op1f_art_radio_settings
 .type op1f_art_radio_settings, STT_OBJECT
 op1f_art_radio_settings:
-    .long 0x31545241, 1, 261, 16
+    .long 0x31545241, 1, 786, 17
     .ascii "radio settings"
     .fill 2, 1, 0
 .global op1f_art_radio_settings_path
@@ -18,5 +18,5 @@ op1f_art_radio_settings_path:
     .fill 48, 1, 0
     .ascii "radio-rds.svg"
     .fill 11, 1, 0
-    .long 0, 261, 0x9db6a204    /* examples/radio-settings/radio-rds.svg.make */
+    .long 0, 786, 0x6ab7b4d5    /* examples/radio-settings/radio-rds.svg.make */
 .size op1f_art_radio_settings, .-op1f_art_radio_settings

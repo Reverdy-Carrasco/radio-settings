@@ -4,12 +4,12 @@
 
 > After installing, set **FM MODE** to `STEREO` or `AUTO`. Until you change a setting, everything stays as stock, so in mono.
 
-It also finds weaker stations, shows the station's name, and can send your tape's name when the Field transmits on FM.
+It also finds weaker stations, shows the station's name and the text it sends, and can send your tape's name when the Field transmits on FM.
 
 | Without | With `radio settings` |
 |---|---|
-| ![Stock input screen, with the radio picked](docs/images/input-stock.png) | ![Input screen with the pack: the station's name in a speech bubble over the radio](docs/images/input-pack.png) |
-| Mono, and no station name | Stereo, and the station's name |
+| ![Stock input screen, with the radio picked](docs/images/input-stock.png) | ![Input screen with the pack: the station's name over the frequency, and its text in a speech bubble](docs/images/input-pack.png) |
+| Mono, and nothing about the station | Stereo, the station's name, and its text |
 
 ## Settings
 
@@ -21,7 +21,7 @@ It also finds weaker stations, shows the station's name, and can send your tape'
 |---|---|---|
 | **AUTO-SEEK** | `STOCK` / `MORE` | `MORE` also stops on weaker stations |
 | **FM MODE** | `MONO` / `STEREO` / `AUTO` | see below |
-| **SHOW RDS** | `OFF` / `ON` | The station's name in a bubble over the radio |
+| **SHOW RDS** | `OFF` / `ON` | The station's name over the frequency, and its text in a bubble |
 | **RDS OUTPUT** | `OP-1` / `TAPE` | The name the Field sends when it transmits on FM |
 
 ### FM MODE
@@ -34,7 +34,12 @@ It also finds weaker stations, shows the station's name, and can send your tape'
 
 ### SHOW RDS
 
-The name takes a few seconds to come, and needs good reception. Some stations send none, and a weak signal can give wrong letters. In a sampler, the bubble stays away while the unit shows its own box there.
+- **The station's name** stands in ochre over the frequency.
+- **Its text** (often the song or the program) comes in a speech bubble. The letters arrive two by two and push the `...` along. A text longer than the bubble then goes round.
+
+The bubble opens only when a station sends a text: many send just their name, and some send nothing. Both take a few seconds to come and need good reception; a weak signal can give wrong letters. Dots inside the text stand for a piece that has not come yet.
+
+In a sampler, the bubble stays away while the unit shows its own box there.
 
 ### RDS OUTPUT
 
@@ -42,7 +47,7 @@ The name takes a few seconds to come, and needs good reception. Some stations se
 
 Press `COM`, pick the antenna with the blue encoder and start with `T1`. With `TAPE`, a radio that shows RDS reads the name of the loaded tape instead of "OP-1". RDS shows 8 characters at a time, so a longer name is sent in parts. The name follows when you load or rename a tape while transmitting.
 
-*Version 16, captured in the op1emu emulator. The station name is made up.*
+*Captured in the op1emu emulator. The station and its text are made up.*
 
 ## Install
 
@@ -55,7 +60,7 @@ To remove it, delete the file and restart. If the unit does not start, hold **He
 - OP-1 Field with OS 1.7.3.
 - open-field base 32 or later. `SHOW RDS` needs base 73, and `RDS OUTPUT` on `TAPE` needs base 79: on an older base, they do nothing.
 
-Tried in the emulator together with **loopback**, **master mod** and **tape operations**.
+Tried in the emulator together with **loopback** and **out-in**.
 
 ## How it works
 
@@ -66,8 +71,10 @@ At each start of the FM receiver, the OS sets the chip's `FM_BLEND_MONO_THRESHOL
 | `0x8c0e2a40` | End of the receiver's start: seek and stereo thresholds |
 | `0x8c0e275a`, `0x8c0e2762` | Address of the name the transmitter sends |
 | `0x8c0e2048` | The radio's service: sends the name again when it changes |
+| `0x8c0e16ee` | The RDS decoder: each piece of the station's text is handed to the pack too |
+| `0x8c0e1016` | The RDS reset, at each change of frequency: the text starts again |
 
-The bubble is put together on the unit from its own artwork: the pack holds none of it.
+The OS decodes the station's text but shows it nowhere, and empties it at each repeat. The pack keeps its own copy, so a piece missed once is filled in by the next repeat. The bubble is a drawing of the pack's own; the OS's pictures are left as they are.
 
 ## Build
 
@@ -81,6 +88,7 @@ Keep `radio-rds.svg.make` with LF line endings.
 
 ## Versions
 
+- **17**: `SHOW RDS` shows the station's name over the frequency, and its text in the bubble.
 - **16**: `FM MODE` with a real `AUTO`, `SHOW RDS`, `RDS OUTPUT`.
 - **12**: first listed version, with stereo reception and `AUTO-SEEK`.
 

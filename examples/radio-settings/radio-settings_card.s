@@ -21,7 +21,7 @@ op1f_card_radio_settings_level:
 .global op1f_card_radio_settings
 .type op1f_card_radio_settings, STT_OBJECT
 op1f_card_radio_settings:
-    .long 0x44524143, 64, 6, 16
+    .long 0x44524143, 64, 6, 17
     .ascii "radio settings"
     .fill 2, 1, 0
     .long radio_settings_frame

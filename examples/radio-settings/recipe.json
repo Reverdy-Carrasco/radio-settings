@@ -1,7 +1,7 @@
 {
-  "about": "v16: v15 plus RDS OUTPUT OP-1 (stock)/TAPE: the name sent over RDS by the FM transmitter is the loaded tape's.",
+  "about": "v17: v16 with the station's name in ochre over the frequency, and its radiotext in the bubble, filling as the letters come.",
   "name": "radio settings",
-  "version": 16,
+  "version": 17,
   "interface": 1,
   "build": "radio_settings",
   "sources": [

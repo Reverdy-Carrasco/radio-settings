@@ -2,7 +2,7 @@
 
 Stereo for the FM radio. Without this pack, the Field always receives in mono.
 
-![The input screen: the station's name in a bubble over the radio](docs/images/input-pack.png)
+![The input screen: the station's name over the frequency, its text in a bubble](docs/images/input-pack.png)
 
 ## Open the settings
 
@@ -31,11 +31,13 @@ Set FM MODE to:
 
 Set AUTO-SEEK to **MORE**: the search also stops on weaker stations.
 
-## See the station's name
+## See the station's name and text
 
-Set SHOW RDS to **ON**. On the input screen, with the radio picked, the name comes up in a bubble after a few seconds.
+Set SHOW RDS to **ON**. On the input screen, with the radio picked, the station's name comes up over the frequency after a few seconds.
 
-It needs good reception and a station that sends its name. The bubble stays away while a sampler shows its own box there.
+If the station sends a text, often the song or the program, a bubble opens and the letters come in two by two. A long text then goes round.
+
+It needs good reception. Dots inside the text stand for a piece that has not come yet. The bubble stays away while a sampler shows its own box there.
 
 ## Send your tape's name
 

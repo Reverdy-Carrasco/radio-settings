@@ -1,4 +1,10 @@
 {"changes": [
+  {"version": 17, "date": "2027-01-02", "items": [
+    "SHOW RDS: the station's name now stands in ochre over the frequency.",
+    "SHOW RDS: the bubble, now wider, shows the text the station sends, often the song or the program.",
+    "The letters come in two by two as they are received, and a long text goes round.",
+    "The bubble opens only when the station sends a text."
+  ]},
   {"version": 16, "date": "2026-12-27", "items": [
     "FM MODE replaces FORCE SIGNAL: MONO (stock), STEREO, or a real AUTO that turns to mono as the signal weakens. Choose it again after the update.",
     "SHOW RDS: the station's name in a speech bubble over the radio, on the input screen.",
